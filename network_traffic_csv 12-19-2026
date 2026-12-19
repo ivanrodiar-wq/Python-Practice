@@ -1,0 +1,103 @@
+
+
+from pprint import PrettyPrinter
+
+pp = PrettyPrinter(width=60, sort_dicts=False)
+
+import csv
+
+with open ("network_traffic.csv", mode="r", newline="") as file:
+    reader = csv.reader(file)
+    header = next(reader)
+    header = next(reader)
+    
+    records = []
+
+    #Intermediate: Unpack each record and print only the source, destination and number of bytes.
+    for row in reader:
+        source, destination, bytes_transferred = row[1], row[2], row[4]
+        #print(f'Source: {source}, Destination : {destination}, Bytes Transferred: {bytes_transferred}')
+
+    #Advanced beginner: Store the records in a list of dictionaries.
+        record = {
+            'source': row [1],
+            'destination': row [2],
+            'protocol': row [3],
+            'bytes_transferred': row [4]
+        }
+        records.append (record)
+
+pp.pprint(records)
+
+#2. Cleaning and validating data
+#Conditionals, data types and exceptions[ ] Basic: Identify and skip records with missing byte values.
+
+valid_count = 0
+missing_count = 0
+invalid_count = 0
+
+total_count = 0
+total_bytes = 0
+
+valid_bytes_list = []
+largest_transmission = 0
+largest_record = None
+
+
+for record in records:
+    total_count += 1
+    if record ['bytes_transferred']== '':
+        missing_count += 1
+        continue
+
+
+
+#Intermediate: Convert byte values to integers without crashing when encountering invalid text.
+#Advanced beginner: Track valid, missing and invalid records separately.
+#Calculate the sum of all successfully validated byte values.
+#Intermediate: Calculate the average, minimum and maximum number of bytes.
+
+    try:
+        bytes_transferred = record["bytes_transferred"]
+        bytes_transferred = int(bytes_transferred)
+
+    except ValueError:
+        invalid_count += 1
+        continue
+    
+    valid_count += 1
+    total_bytes += bytes_transferred
+    valid_bytes_list.append (bytes_transferred)
+
+#Identify the source and destination associated with the largest valid transmission.
+    if bytes_transferred > largest_transmission:
+        largest_transmission = bytes_transferred
+        largest_record = record
+
+#4. Grouping and aggregating data
+#Dictionaries and frequency analysis
+#Basic: Count how many records use TCP and UDP.
+
+average_bytes = total_bytes / valid_count
+min_byte = min(valid_bytes_list)
+max_byte = max (valid_bytes_list)
+
+
+print (f'Valid Count = {valid_count}')
+print (f'Invalid Count = {invalid_count}')
+print (f'Missing Count = {missing_count}')
+print (f'Total Count = {total_count}')
+print (f'Addition Total Bytes = {total_bytes}')
+print (f'Average Bytes = {average_bytes}')
+print (f'Minimum Byte = {min_byte}')
+print (f'Maximun Byte = {max_byte}')
+print(f"Source: {largest_record['source']}")
+print(f"Destination: {largest_record['destination']}")
+print(f"Largest Transmission: {largest_transmission} bytes")
+
+
+
+
+
+
+
