@@ -78,6 +78,7 @@ for record in records:
 #Dictionaries and frequency analysis
 #Basic: Count how many records use TCP and UDP.
 
+
 average_bytes = total_bytes / valid_count
 min_byte = min(valid_bytes_list)
 max_byte = max (valid_bytes_list)
