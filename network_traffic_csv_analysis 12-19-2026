@@ -1,0 +1,202 @@
+
+
+from pprint import PrettyPrinter
+
+pp = PrettyPrinter(width=60, sort_dicts=False)
+
+import csv
+
+with open ("network_traffic.csv", mode="r", newline="") as file:
+    reader = csv.reader(file)
+    header = next(reader)
+    header = next(reader)
+    
+    records = []
+
+    #Intermediate: Unpack each record and print only the source, destination and number of bytes.
+    for row in reader:
+        source, destination, protocol, bytes_transferred, latency = row[1], row[2], row [3], row[4], row[5]
+        #print(f'Source: {source}, Destination : {destination}, Bytes Transferred: {bytes_transferred}')
+
+    #Advanced beginner: Store the records in a list of dictionaries.
+        record = {
+            'source': row [1],
+            'destination': row [2],
+            'protocol': row [3],
+            'bytes_transferred': row [4],
+            'latency': row[5]
+        }
+        records.append (record)
+
+#pp.pprint(records)
+
+#2. Cleaning and validating data
+#Conditionals, data types and exceptions[ ] Basic: Identify and skip records with missing byte values.
+
+valid_count = 0
+missing_count = 0
+invalid_count = 0
+
+total_count = 0
+total_bytes = 0
+
+valid_bytes_list = []
+largest_transmission = 0
+largest_record = None
+
+tcp_count = 0
+udp_count = 0
+
+total_bytes_TCP = 0
+total_bytes_UDP = 0
+
+source_totals = {}
+valid_records= []
+
+
+def is_high_latency(latency):
+    return latency > 30
+
+latency = []
+high_latency = []
+
+def calculate_average(numbers):
+    return sum (numbers)/ len(numbers)
+
+
+
+for record in records:
+    total_count += 1
+    if record ['bytes_transferred']== '':
+        missing_count += 1
+        continue
+
+
+
+#Intermediate: Convert byte values to integers without crashing when encountering invalid text.
+#Advanced beginner: Track valid, missing and invalid records separately.
+#Calculate the sum of all successfully validated byte values.
+#Intermediate: Calculate the average, minimum and maximum number of bytes.
+#Intermediate: Calculate the total valid bytes transmitted by each protocol.
+#Advanced beginner: Identify which source transmitted the most valid bytes.
+#Intermediate: Display valid TCP records containing more than 1,000 bytes.
+
+    try:
+        bytes_transferred = record["bytes_transferred"]
+        bytes_transferred = int(bytes_transferred)
+
+    except ValueError:
+        invalid_count += 1
+        continue
+    
+    valid_count += 1
+    total_bytes += bytes_transferred
+    valid_bytes_list.append (bytes_transferred)
+
+#Identify the source and destination associated with the largest valid transmission.
+    if bytes_transferred > largest_transmission:
+        largest_transmission = bytes_transferred
+        largest_record = record
+
+    if record["protocol"] == 'TCP':
+        tcp_count += 1
+
+    # Increase TCP counter
+
+    elif record["protocol"] == 'UDP':
+        udp_count += 1
+    # Increase UDP counter
+    if record['protocol'] == 'TCP':
+        total_bytes_TCP += bytes_transferred
+    elif record ['protocol'] == 'UDP':
+        total_bytes_UDP += bytes_transferred
+
+#Advanced beginner: Identify which source transmitted the most valid bytes.
+
+    source = record["source"]
+
+    if source not in source_totals:
+        source_totals[source] = 0
+
+    source_totals[source] += bytes_transferred
+
+    #Basic: Display records with latency greater than 30.
+    latency = record ['latency']
+    latency = int(latency)
+
+#Basic: Create a function that determines whether a latency value exceeds 30.
+
+    if is_high_latency(latency):
+        print("High latency record:")
+        pp.pprint(record)
+        
+#Basic: Display records with latency greater than 30.
+        #pp.pprint(f'Latency Records > 30 = {record}')
+#Intermediate: Display valid TCP records containing more than 1,000 bytes.
+    if record['protocol'] == 'TCP' and bytes_transferred > 1000:
+        print("TCP > 1000:")
+        pp.pprint(record)
+#Advanced beginner: Sort valid records from largest to smallest transmission 
+# and display the top three.
+    valid_records.append(record)
+
+#Intermediate: Create a function that calculates the average of a list of numbers.
+
+average_bytes = calculate_average(valid_bytes_list)
+print(f"Average bytes HERE!: {average_bytes}")
+  
+#Advanced beginner: Create a function that accepts a filename and returns 
+#a summary of its valid network traffic.
+
+
+sorted_records = sorted (valid_records, key=lambda x: int(x['bytes_transferred']), reverse=True)
+
+
+#data reconciliation
+if total_bytes_TCP + total_bytes_UDP == 9450:
+    print("Validation successful")
+else:
+    print("Validation failed")
+
+
+
+
+
+
+#4. Grouping and aggregating data
+#Dictionaries and frequency analysis
+#Basic: Count how many records use TCP and UDP.
+
+
+average_bytes = total_bytes / valid_count
+min_byte = min(valid_bytes_list)
+max_byte = max (valid_bytes_list)
+
+
+print (f'Valid Count = {valid_count}')
+print (f'Invalid Count = {invalid_count}')
+print (f'Missing Count = {missing_count}')
+print (f'Total Count = {total_count}')
+print (f'Addition Total Bytes = {total_bytes}')
+print (f'Average Bytes = {average_bytes}')
+print (f'Minimum Byte = {min_byte}')
+print (f'Maximun Byte = {max_byte}')
+print(f"Source: {largest_record['source']}")
+print(f"Destination: {largest_record['destination']}")
+print(f"Largest Transmission: {largest_transmission} bytes")
+print (udp_count)
+print (tcp_count)
+print (total_bytes_TCP)
+print (total_bytes_UDP)
+print (total_bytes)
+print (source_totals)
+print(valid_records)
+print ('Top 3 valid records by transmission')
+pp.pprint (sorted_records[:3])
+
+
+
+
+
+
+
